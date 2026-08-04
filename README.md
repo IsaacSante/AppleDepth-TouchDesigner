@@ -42,8 +42,6 @@ Wire any TOP (webcam, movie, NDI…) into the node. The first model load compile
 
 ### The output is disparity, not distance
 
-The raw output views as mostly white because its float values exceed the displayable 0–1 range. To get a usable grayscale texture, drop a **Math TOP** after the depth output and, on its **Range** page, map From Range `depth_min`→`depth_max` to To Range 0→1 (read the min/max from an **Info CHOP** on the node, e.g. `op('info1')['depth_min']`).
-
 Depth Anything outputs *inverse* depth: larger = closer, normalized per frame. Two consequences:
 
 *   **Normalize with a smoothed range.** The per-frame min/max shifts as objects enter the frame. Read `depth_min` / `depth_max` from an **Info CHOP**, smooth with a **Lag CHOP** (~0.5 s), and normalize in a Math or GLSL TOP. Normalization is deliberately left out of the plugin so it stays visible and tunable.
