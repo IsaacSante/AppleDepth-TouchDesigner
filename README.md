@@ -4,15 +4,6 @@ A native C++ TOP plugin for TouchDesigner that runs [Depth Anything V2](https://
 
 The model is **bundled automatically at build time** — there is nothing to download or configure. Clone, build, done.
 
-## Features
-
-*   **Real-time monocular depth:** ~30 fps inference on an Apple Silicon Mac while TouchDesigner keeps rendering at 60 fps.
-*   **Asynchronous inference:** processing runs on a background queue; one inference in flight, stale frames dropped, the node never stutters the timeline.
-*   **Frame-perfect synchronization:** a second output carries the original RGB image time-aligned to the depth result, so downstream compositing never ghosts.
-*   **32-bit float output:** full-precision depth (`Mono32Float`) at the model's native resolution — no 8-bit banding in point clouds.
-*   **Self-contained:** the CoreML model ships inside the plugin bundle. No model files, no paths, no Python.
-*   **Diagnostic Info CHOP channels:** latency, queue state, model status, and the per-frame depth range.
-
 ## Requirements
 
 *   **macOS on Apple Silicon** (arm64).
@@ -30,6 +21,15 @@ cmake --install build
 The first configure downloads the CoreML model (~50 MB, one time) from Hugging Face and bakes it into the plugin bundle. `cmake --install` copies the finished plugin to `~/Library/Application Support/Derivative/TouchDesigner099/Plugins/`, where TouchDesigner finds it at startup.
 
 Restart TouchDesigner — the plugin appears in the OP Create dialog under **Custom → Apple Depth**.
+
+## Features
+
+*   **Real-time monocular depth:** ~30 fps inference on an Apple Silicon Mac while TouchDesigner keeps rendering at 60 fps.
+*   **Asynchronous inference:** processing runs on a background queue; one inference in flight, stale frames dropped, the node never stutters the timeline.
+*   **Frame-perfect synchronization:** a second output carries the original RGB image time-aligned to the depth result, so downstream compositing never ghosts.
+*   **32-bit float output:** full-precision depth (`Mono32Float`) at the model's native resolution — no 8-bit banding in point clouds.
+*   **Self-contained:** the CoreML model ships inside the plugin bundle. No model files, no paths, no Python.
+*   **Diagnostic Info CHOP channels:** latency, queue state, model status, and the per-frame depth range.
 
 ## Usage
 
