@@ -13,6 +13,12 @@ The model is **bundled automatically at build time** — there is nothing to dow
 ## Building
 
 ```bash
+# prerequisite (skip if you already have CMake)
+brew install cmake
+
+git clone https://github.com/IsaacSante/AppleDepth-TouchDesigner.git
+cd AppleDepth-TouchDesigner
+
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 cmake --install build
