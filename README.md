@@ -19,6 +19,7 @@ brew install cmake
 git clone https://github.com/IsaacSante/AppleDepth-TouchDesigner.git
 cd AppleDepth-TouchDesigner
 
+# run these from inside the project folder
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 cmake --install build
