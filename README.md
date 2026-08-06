@@ -23,8 +23,7 @@ bash install.sh
 
 That builds the plugin and installs it — nothing else to run. The first build downloads the CoreML model (~50 MB, one time) from Hugging Face and bakes it into the plugin bundle. The finished plugin is copied to `~/Library/Application Support/Derivative/TouchDesigner099/Plugins/`, where TouchDesigner finds it at startup.
 
-<details>
-<summary>Prefer to run the steps yourself?</summary>
+### Or run the steps yourself
 
 `install.sh` is a thin wrapper around three CMake commands, run from the project folder:
 
@@ -33,8 +32,6 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 cmake --install build
 ```
-
-</details>
 
 Restart TouchDesigner — the plugin appears in the OP Create dialog under **Custom → Apple Depth**.
 
