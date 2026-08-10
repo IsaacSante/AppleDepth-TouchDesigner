@@ -7,7 +7,7 @@ The model is **bundled automatically at build time** — there is nothing to dow
 ## Requirements
 
 *   **macOS on Apple Silicon** (arm64).
-*   **TouchDesigner** 2023+ (built against the 2025 SDK headers).
+*   **TouchDesigner** 2023+ (built against the 2023 SDK headers, TOP C++ API 11, so it also loads in newer builds).
 *   **CMake** (`brew install cmake`) and the Xcode Command Line Tools.
 
 ## Building

@@ -33,7 +33,7 @@ extern "C" {
 
 DLLEXPORT
 void FillTOPPluginInfo(TD::TOP_PluginInfo* info) {
-    if (!info->setAPIVersion(TD::TOPCPlusPlusAPIVersion)) return;
+    info->apiVersion = TD::TOPCPlusPlusAPIVersion;
     info->executeMode = TD::TOP_ExecuteMode::CPUMem;
 
     info->customOPInfo.opType->setString("Appledepth");
