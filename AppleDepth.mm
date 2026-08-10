@@ -96,7 +96,13 @@ void AppleDepth::loadModelAsync(const char* path, int computeUnits) {
     if (isModelLoading.load()) return;
 
     std::string pathCopy(path ? path : "");
-    if (pathCopy.empty()) return;
+    if (pathCopy.empty()) {
+        // modelPath() returns "" when the .mlpackage is missing from
+        // Resources. Every other failure below logs, so without this the
+        // node would just sit at model_ready 0 with no explanation.
+        NSLog(@"[AppleDepth] model not found in plugin bundle Resources");
+        return;
+    }
 
     isModelLoading.store(true);
     isModelReady.store(false);
