@@ -1,8 +1,16 @@
+<div align="center">
+
 # Apple Depth for TouchDesigner
+
+<img src="docs/network.png" alt="Apple Depth TOP in a TouchDesigner network, feeding a Math TOP and a Lookup TOP" width="900">
+
+</div>
 
 A native C++ TOP plugin for TouchDesigner that runs [Depth Anything V2](https://depth-anything-v2.github.io/) (Apple's CoreML build) on live video, entirely in-process via Vision/CoreML. Any TOP in → 32-bit float depth map out, in real time on Apple Silicon.
 
 The model is **bundled automatically at build time** — there is nothing to download or configure. Clone, build, done.
+
+---
 
 ## Requirements
 
@@ -23,7 +31,10 @@ bash install.sh
 
 That builds the plugin and installs it — nothing else to run. The first build downloads the CoreML model (~50 MB, one time) from Hugging Face and bakes it into the plugin bundle. The finished plugin is copied to `~/Library/Application Support/Derivative/TouchDesigner099/Plugins/`, where TouchDesigner finds it at startup.
 
-### Or run the steps yourself
+<details>
+<summary><b>Or run the steps yourself</b></summary>
+
+<br>
 
 `install.sh` is a thin wrapper around three CMake commands, run from the project folder:
 
@@ -33,11 +44,13 @@ cmake --build build
 cmake --install build
 ```
 
+</details>
+
 Restart TouchDesigner — the plugin appears in the OP Create dialog under **Custom → Apple Depth**.
 
 ## Features
 
-*   **Real-time monocular depth:** ~30 fps inference on an Apple Silicon Mac while TouchDesigner keeps rendering at 60 fps.
+*   **Real-time depth:** ~30 fps inference on an Apple Silicon Mac while TouchDesigner keeps rendering at 60 fps.
 *   **Asynchronous inference:** processing runs on a background queue; one inference in flight, stale frames dropped, the node never stutters the timeline.
 *   **Frame-perfect synchronization:** a second output carries the original RGB image time-aligned to the depth result, so downstream compositing never ghosts.
 *   **32-bit float output:** full-precision depth (`Mono32Float`) at the model's native resolution — no 8-bit banding in point clouds.
@@ -76,7 +89,7 @@ Depth Anything outputs *inverse* depth: larger = closer, normalized per frame. T
 
 ## Credits & Licenses
 
-*   Plugin code: MIT (see `LICENSE`).
+*   Plugin code: MIT (see [`LICENSE`](LICENSE)).
 *   Architecture adapted from [AppleVisionMask-TouchDesigner](https://github.com/aaronmylespereira/AppleVisionMask-TouchDesigner) by Aaron Myles Pereira (MIT).
 *   Model: [Depth Anything V2 Small](https://huggingface.co/apple/coreml-depth-anything-v2-small), Apple's CoreML conversion — Apache 2.0. The build downloads and redistributes it inside the plugin bundle under that license.
 *   `TOP_CPlusPlusBase.h` / `CPlusPlus_Common.h` are Derivative's TouchDesigner SDK headers, included as shipped with TouchDesigner's C++ samples.
