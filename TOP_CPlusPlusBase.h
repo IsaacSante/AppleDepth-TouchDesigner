@@ -204,7 +204,7 @@ public:
 	uint64_t		size = 0;
 	TOP_BufferFlags flags = TOP_BufferFlags::None;
 
-	int32_t		reserved[50] = {};
+	int32_t		reserved[50];
 
 protected:
 
@@ -518,3 +518,4 @@ static_assert(sizeof(TOP_UploadInfo) == 156 + 116, "Incorrect Size");
 }; // namespace TD
 
 #endif
+

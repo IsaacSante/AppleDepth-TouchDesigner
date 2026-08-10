@@ -439,7 +439,7 @@ public:
 		operator=(t);
 	}
 
-	OP_SmartRef(OP_SmartRef<T>&& t) noexcept :
+	OP_SmartRef(OP_SmartRef<T>&& t) :
 		myTarget(nullptr)
 	{
 		operator=(std::move(t));
@@ -472,7 +472,7 @@ public:
 	}
 
 	void
-	operator=(OP_SmartRef<T>&& t) noexcept
+	operator=(OP_SmartRef<T>&& t)
 	{
 		if (this == &t || myTarget == t.myTarget)
 			return;
@@ -743,45 +743,6 @@ public:
 #endif
 };
 
-class OP_Parameters
-{
-public:
-	// Returns true on success, false if the parameter does not exist.
-	// Note, use getParRGB and getParRGBA for RGB and RGBA parameters.
-	virtual bool		getParDouble(const char* name, double& v, int32_t index = 0) const = 0;
-	virtual bool		getParDouble2(const char* name, double& v0, double& v1) const = 0;
-	virtual bool		getParDouble3(const char* name, double& v0, double& v1, double& v2) const = 0;
-	virtual bool		getParDouble4(const char* name, double& v0, double& v1, double& v2, double& v3) const = 0;
-
-	// Returns true on success, false if the parameter does not exist.
-	virtual bool		getParInt(const char* name, int32_t& v, int32_t index = 0) const = 0;
-	virtual bool		getParInt2(const char* name, int32_t& v0, int32_t& v1) const = 0;
-	virtual bool		getParInt3(const char* name, int32_t& v0, int32_t& v1, int32_t& v2) const = 0;
-	virtual bool		getParInt4(const char* name, int32_t& v0, int32_t& v1, int32_t& v2, int32_t& v3) const = 0;
-
-	// Returns the requested value
-	// The return value is valid until the parameters are rebuilt or it is called with the same parameter name.
-	// Return value usable for life of parameter
-	// The returned string will be in UTF-8 encoding.
-	// Can be used to get menu entries as well.
-	virtual const char*	getParString(const char* name) const = 0;
-
-	// This is similar to getParString, but will return an absolute path if it exists, with
-	// slash direction consistent with O/S requirements.
-	// To get the original parameter value, use getParString.
-	// Return value usable for life of parameter.
-	// The returned string will be in UTF-8 encoding.
-	virtual const char* getParFilePath(const char* name) const = 0;
-
-	// Will take the working color space into account (if enabled), and return the values in that,
-	// using the Parameter Color Space parameter to interpret the values.
-	virtual bool		getParRGB(const char* name, double& r, double& g, double& b) const = 0;
-	virtual bool		getParRGBA(const char* name, double& r, double& g, double& b, double& a) const = 0;
-private:
-
-	int32_t				reserved[200] = {};
-};
-
 class OP_DATInput
 {
 public:
@@ -811,12 +772,7 @@ public:
 	// for more information
 	const OP_CustomOPInstance<DAT_CPlusPlusBase>* customOP;
 
-	// This can be used to read parameters from this node.
-	const OP_Parameters*	parms = nullptr;
-
-private:
-
-	int32_t			reserved[14] = {};
+	int32_t			reserved[16] = {};
 };
 
 enum class OP_ColorSpace : uint32_t
@@ -1026,10 +982,7 @@ public:
 	// for more information
 	const OP_CustomOPInstance<TOP_CPlusPlusBase>* customOP;
 
-	// This can be used to read parameters from this node.
-	const OP_Parameters*	parms = nullptr;
-
-	int32_t			reserved[10] = {};
+	int32_t			reserved[12] = {};
 
 protected:
 	virtual void*	reserved0() = 0;
@@ -1232,11 +1185,8 @@ protected:
 public:
 	POP_BufferInfo			info;
 
-	// When this buffer is retrieved from an input, if if the location i POP_BufferLocation::CPU,
-	// then getData() will stall until the GPU->CPU download has completed.
-	// If the location is CUDA, then you will be immediately be given the CUDA device pointer.
-	//
-	// For CPU data, you can use this to have another thread stall waiting for the data to be ready before processing.
+	// When this buffer is retrieved from an input, getData() will stall until the GPU->CPU download has completed.
+	// You can use this to have another thread stall waiting for the data to be ready before processing.
 	// Or you can hold onto the POP_Buffer until a later time (to avoid the stall) and consume the data
 	// on the next cook.
 	virtual void*			getData(void* reserved) = 0;
@@ -1253,19 +1203,13 @@ public:
 	//
 	// Note that when requesting CUDA memory, it must be done before beginCUDAOperations() is called,
 	// and only inside of a POP.
-	POP_BufferLocation		location = POP_BufferLocation::CPU;
+	POP_BufferLocation	location = POP_BufferLocation::CPU;
 
 	// This should be set to the cudaStream_t that will be used for operations that will use
 	// the buffer.
-	cudaStream_t			stream = 0;
-
-	// You can optionally supply a previously used buffer you own as an candidate for the output buffer.
-	// If this buffer is suitable, the data will be copied into it instead of allocating a new
-	// buffer to be returned.
-	// Currently only used if this is for a CUDA buffer.
-	OP_SmartRef<POP_Buffer>	outputBufferCandidate;
+	cudaStream_t		stream = 0;
 private:
-	int32_t				reserved[18] = {};
+	int32_t				reserved[20] = {};
 };
 
 // When Point and/or Topology is only known on the GPU, we can't know the actual values on the CPU.
@@ -1399,9 +1343,6 @@ public:
 	// for more information
 	const OP_CustomOPInstance<POP_CPlusPlusBase>* customOP;
 
-	// This can be used to read parameters from this node.
-	const OP_Parameters*	parms = nullptr;
-
 	// Gets the number of attributes in that particular attribute class
 	virtual uint32_t				getNumAttributes(POP_AttributeClass) const = 0;
 	// These calls are fast, so you can safely loop over them multiple times to query attributes.
@@ -1439,7 +1380,7 @@ public:
 
 protected:
 
-	int32_t			reserved[10];
+	int32_t			reserved[12];
 };
 
 class OP_String
@@ -1503,12 +1444,7 @@ public:
 	// for more information
 	const OP_CustomOPInstance<CHOP_CPlusPlusBase>* customOP;
 
-	// This can be used to read parameters from this node.
-	const OP_Parameters*	parms = nullptr;
-
-private:
-
-	int32_t			reserved[14];
+	int32_t			reserved[16];
 };
 
 class OP_ObjectInput
@@ -1517,22 +1453,14 @@ public:
 	const char*		opPath;
 	uint32_t		opId;
 
-	// These matrices are in column-vector convention. They are addressed via [r][c],
-	// and the translate is located in [0][3], [1][3] and [2][3].
-	// The memory layout is row-by-row though. Most APIs expect the memory layout
-	// to be vector-by-vector (so column-by-column for a column-vector matrix),
-	// So it may need to be converted for your API.
+	// Use these methods to calculate object transforms
 	double			worldTransform[4][4];
 	double			localTransform[4][4];
 
 	// The number of times this node has cooked
 	int64_t			totalCooks;
 
-	// This can be used to read parameters from this node.
-	const OP_Parameters*	parms = nullptr;
-
-private:
-	int32_t			reserved[16] = {};
+	int32_t			reserved[18];
 };
 
 // The type of data the attribute holds.
@@ -2070,7 +1998,6 @@ public:
 		type = PrimitiveType::Invalid;
 		pointIndicesOffset = 0;
 		isClosed = true;
-		memset(reserved, 0, sizeof(reserved));
 	}
 
 	// number of vertices of this prim
@@ -2205,11 +2132,7 @@ public:
 	// for more information
 	const OP_CustomOPInstance<SOP_CPlusPlusBase>* customOP;
 
-	// This can be used to read parameters from this node.
-	const OP_Parameters*	parms = nullptr;
-
-private:
-	int32_t			reserved[93];
+	int32_t			reserved[95];
 };
 
 class OP_TimeInfo
@@ -2252,6 +2175,10 @@ public:
 class OP_Inputs
 {
 public:
+	// NOTE: When writting a TOP, none of these functions should
+	// be called inside a beginGLCommands()/endGLCommands() section
+	// as they may require GL themselves to complete execution.
+
 	// Inputs that are wired into the node. Note that since some inputs
 	// may not be connected this number doesn't mean that that the first N
 	// inputs are connected. For example on a 3 input node if the 3rd input
@@ -2369,8 +2296,6 @@ public:
 
 	virtual bool					getParRGB(const char* name, double &r, double &g, double &b) const = 0;
 	virtual bool					getParRGBA(const char* name, double &r, double &g, double &b, double &a) const = 0;
-
-	virtual const OP_POPInput*		getPOP(const char* path) const = 0;
 };
 
 class OP_InfoCHOPChan
@@ -2432,7 +2357,6 @@ public:
 			clampMins[i] = false;
 			clampMaxes[i] = false;
 		}
-		memset(reserved, 0, sizeof(reserved));
 	}
 
 	// Any char* values passed are copied immediately by the append parameter functions,
@@ -2464,7 +2388,6 @@ public:
 		name = iname;
 		label = page = nullptr;
 		defaultValue = nullptr;
-		memset(reserved, 0, sizeof(reserved));
 	}
 
 	// Any char* values passed are copied immediately by the append parameter functions,
@@ -2507,6 +2430,7 @@ public:
 
 class OP_ParameterManager
 {
+
 public:
 	// Returns OP_ParAppendResult::Success on success
 	virtual OP_ParAppendResult		appendFloat(const OP_NumericParameter &np, int32_t size = 1) = 0;
@@ -2529,7 +2453,6 @@ public:
 
 	virtual OP_ParAppendResult		appendString(const OP_StringParameter &sp) = 0;
 	virtual OP_ParAppendResult		appendFile(const OP_StringParameter &sp) = 0;
-	// appendFileSave() located further down in the class
 	virtual OP_ParAppendResult		appendFolder(const OP_StringParameter &sp) = 0;
 
 	virtual OP_ParAppendResult		appendDAT(const OP_StringParameter &sp) = 0;
@@ -2572,11 +2495,6 @@ public:
 	virtual OP_ParAppendResult		appendDynamicMenu(const OP_NumericParameter &np) = 0;
 
 	virtual OP_ParAppendResult		appendXYZW(const OP_NumericParameter& np) = 0;
-
-	virtual OP_ParAppendResult		appendFileSave(const OP_StringParameter& sp) = 0;
-
-
-	virtual OP_ParAppendResult		appendPOP(const OP_StringParameter& sp) = 0;
 
 };
 
@@ -2735,10 +2653,6 @@ static_assert(offsetof(POP_BufferInfo, usage) == 12, "Incorrect Alignment");
 static_assert(offsetof(POP_BufferInfo, location) == 16, "Incorrect Alignment");
 static_assert(offsetof(POP_BufferInfo, stream) == 24, "Incorrect Alignment");
 static_assert(sizeof(POP_BufferInfo) == 104, "Incorrect Size");
-
-static_assert(offsetof(POP_GetBufferInfo, location) == 0, "Incorrect Alignment");
-static_assert(offsetof(POP_GetBufferInfo, stream) == 8, "Incorrect Alignment");
-static_assert(sizeof(POP_GetBufferInfo) == 96, "Incorrect Size");
 
 static_assert(sizeof(OP_TOPDownloadResult) == sizeof(OP_RefCount) + sizeof(OP_TextureDesc) + 12 + 32 * sizeof(int32_t), "Incorrect Size");
 
